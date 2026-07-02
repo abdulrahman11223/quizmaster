@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizMaster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-void:#0A1628;
+    --bg-panel:#101F38;
+    --bg-panel-2:#152640;
+    --line:#22375C;
+    --text-primary:#F4F7FB;
+    --text-muted:#8CA0BE;
+    --accent-gold:#FFC93C;
+    --accent-turf:#3DDC84;
+    --accent-court:#FF8C42;
+    --accent-violet:#B267F0;
+    --accent-sky:#38B6FF;
+    --accent-magenta:#FF4D8D;
+    --danger:#FF5A5F;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(255,201,60,0.08), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 0%, rgba(56,182,255,0.08), transparent 60%),
+      var(--bg-void);
+    color:var(--text-primary);
+    font-family:'Manrope',sans-serif;
+    min-height:100vh;
+  }
+  .display{font-family:'Teko',sans-serif; font-weight:600; letter-spacing:0.5px;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .wrap{max-width:920px;margin:0 auto;padding:20px 18px 60px;}
+
+  /* NAV */
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:10px 4px 22px;}
+  .logo{display:flex;align-items:center;gap:10px;}
+  .logo-mark{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--accent-gold),var(--accent-court));display:flex;align-items:center;justify-content:center;font-family:'Teko';font-weight:700;font-size:20px;color:#0A1628;}
+  .logo-text{font-family:'Teko';font-size:30px;font-weight:600;letter-spacing:1px;line-height:1;}
+  .logo-text span{color:var(--accent-gold);}
+  .tabs{display:flex;gap:6px;background:var(--bg-panel);padding:4px;border-radius:10px;border:1px solid var(--line);}
+  .tab-btn{background:transparent;border:none;color:var(--text-muted);font-family:'Manrope';font-weight:700;font-size:13px;padding:8px 14px;border-radius:7px;cursor:pointer;transition:.15s;}
+  .tab-btn.active{background:var(--accent-gold);color:#0A1628;}
+  .tab-btn:not(.active):hover{color:var(--text-primary);}
+
+  .screen{display:none;}
+  .screen.active{display:block;animation:fadeIn .25s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  /* HOME */
+  .hero{padding:8px 2px 26px;}
+  .hero-eyebrow{color:var(--accent-gold);font-weight:800;font-size:12px;letter-spacing:2px;text-transform:uppercase;}
+  .hero h1{font-family:'Teko';font-size:56px;font-weight:600;margin:4px 0 6px;line-height:0.95;}
+  .hero p{color:var(--text-muted);font-size:15px;max-width:560px;margin:0;}
+
+  .section-label{font-family:'Teko';font-size:22px;letter-spacing:0.5px;color:var(--text-primary);margin:26px 0 12px;display:flex;align-items:center;gap:10px;}
+  .section-label::after{content:'';flex:1;height:1px;background:var(--line);}
+
+  .cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;}
+  .cat-card{background:var(--bg-panel);border:1px solid var(--line);border-left:4px solid var(--card-color,var(--accent-gold));border-radius:12px;padding:16px;cursor:pointer;transition:.15s;position:relative;}
+  .cat-card:hover{transform:translateY(-2px);border-color:var(--card-color,var(--accent-gold));}
+  .cat-card.selected{background:var(--bg-panel-2);box-shadow:0 0 0 2px var(--card-color,var(--accent-gold)) inset;}
+  .cat-icon{font-size:26px;}
+  .cat-name{font-family:'Teko';font-size:22px;margin-top:8px;}
+  .cat-sub{color:var(--text-muted);font-size:12px;margin-top:2px;}
+
+  .diff-row{display:flex;gap:10px;flex-wrap:wrap;}
+  .diff-btn{background:var(--bg-panel);border:1px solid var(--line);color:var(--text-muted);font-family:'Manrope';font-weight:700;font-size:13px;padding:10px 18px;border-radius:9px;cursor:pointer;transition:.15s;}
+  .diff-btn.selected{border-color:var(--accent-gold);color:var(--accent-gold);background:rgba(255,201,60,0.08);}
+
+  .name-row{display:flex;gap:10px;align-items:center;margin-top:6px;}
+  .name-row input{flex:1;background:var(--bg-panel);border:1px solid var(--line);color:var(--text-primary);padding:12px 14px;border-radius:9px;font-family:'Manrope';font-size:14px;}
+  .name-row input:focus{outline:none;border-color:var(--accent-gold);}
+
+  .start-btn{margin-top:26px;width:100%;padding:16px;border-radius:12px;border:none;background:var(--accent-gold);color:#0A1628;font-family:'Teko';font-size:24px;font-weight:700;letter-spacing:1px;cursor:pointer;transition:.15s;}
+  .start-btn:disabled{background:var(--bg-panel-2);color:var(--text-muted);cursor:not-allowed;}
+  .start-btn:not(:disabled):hover{filter:brightness(1.08);transform:translateY(-1px);}
+
+  /* QUIZ */
+  .quiz-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+  .quiz-meta{color:var(--text-muted);font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+  .quiz-meta b{color:var(--card-color,var(--accent-gold));}
+  .score-live{font-family:'JetBrains Mono';font-size:15px;color:var(--accent-turf);font-weight:700;}
+
+  .timer-wrap{display:flex;justify-content:center;margin:8px 0 20px;}
+  .flip-clock{display:flex;gap:6px;}
+  .flip-digit{position:relative;width:44px;height:58px;background:var(--bg-panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;}
+  .flip-digit .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono';font-size:30px;font-weight:700;color:var(--accent-gold);transition:opacity .15s;}
+  .flip-digit::after{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,0.4);}
+  .flip-digit.flip .num{animation:flipnum .35s ease;}
+  @keyframes flipnum{0%{transform:rotateX(0deg);opacity:1;}45%{transform:rotateX(90deg);opacity:0.3;}55%{transform:rotateX(-90deg);opacity:0.3;}100%{transform:rotateX(0deg);opacity:1;}}
+  .flip-clock.warn .num{color:var(--accent-court);}
+  .flip-clock.danger .num{color:var(--danger);animation:pulseWarn 0.6s infinite;}
+  @keyframes pulseWarn{0%,100%{opacity:1;}50%{opacity:0.4;}}
+
+  .progress-bar{height:5px;background:var(--bg-panel);border-radius:3px;overflow:hidden;margin-bottom:22px;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent-gold),var(--accent-court));border-radius:3px;transition:width .3s;}
+
+  .question-card{background:var(--bg-panel);border:1px solid var(--line);border-radius:16px;padding:28px 24px;text-align:center;}
+  .q-cat-badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--card-color,var(--accent-gold));background:rgba(255,255,255,0.05);padding:4px 10px;border-radius:20px;margin-bottom:14px;}
+  .q-text{font-family:'Teko';font-size:30px;font-weight:600;line-height:1.15;margin:0 0 24px;}
+
+  .opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left;}
+  @media (max-width:520px){.opt-grid{grid-template-columns:1fr;}}
+  .opt-btn{background:var(--bg-panel-2);border:1px solid var(--line);color:var(--text-primary);padding:14px 16px;border-radius:10px;font-family:'Manrope';font-weight:600;font-size:14px;cursor:pointer;transition:.15s;display:flex;gap:10px;align-items:center;}
+  .opt-btn .opt-letter{width:22px;height:22px;border-radius:6px;background:var(--bg-void);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono';font-size:12px;color:var(--text-muted);flex-shrink:0;}
+  .opt-btn:hover:not(:disabled){border-color:var(--card-color,var(--accent-gold));}
+  .opt-btn:disabled{cursor:default;}
+  .opt-btn.correct{background:rgba(61,220,132,0.15);border-color:var(--accent-turf);}
+  .opt-btn.correct .opt-letter{background:var(--accent-turf);color:#0A1628;}
+  .opt-btn.wrong{background:rgba(255,90,95,0.15);border-color:var(--danger);}
+  .opt-btn.wrong .opt-letter{background:var(--danger);color:#0A1628;}
+
+  .fact-box{margin-top:18px;background:var(--bg-void);border:1px dashed var(--line);border-radius:10px;padding:12px 16px;font-size:13px;color:var(--text-muted);text-align:left;display:none;}
+  .fact-box b{color:var(--text-primary);}
+  .next-btn{margin-top:18px;padding:12px 26px;border-radius:9px;border:none;background:var(--accent-gold);color:#0A1628;font-family:'Teko';font-size:20px;font-weight:700;cursor:pointer;display:none;}
+
+  /* RESULTS */
+  .results-card{background:var(--bg-panel);border:1px solid var(--line);border-radius:16px;padding:36px 24px;text-align:center;}
+  .results-eyebrow{color:var(--text-muted);font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;}
+  .big-score{font-family:'JetBrains Mono';font-size:64px;font-weight:700;color:var(--accent-gold);margin:8px 0;}
+  .results-sub{color:var(--text-muted);font-size:14px;}
+  .results-stats{display:flex;justify-content:center;gap:28px;margin:22px 0;flex-wrap:wrap;}
+  .rstat{text-align:center;}
+  .rstat .n{font-family:'Teko';font-size:32px;color:var(--text-primary);}
+  .rstat .l{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;}
+
+  .review-list{text-align:left;margin-top:22px;border-top:1px solid var(--line);padding-top:16px;}
+  .review-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;}
+  .review-item:last-child{border-bottom:none;}
+  .review-icon{flex-shrink:0;width:20px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;}
+  .review-icon.ok{background:rgba(61,220,132,0.2);color:var(--accent-turf);}
+  .review-icon.bad{background:rgba(255,90,95,0.2);color:var(--danger);}
+  .review-q{color:var(--text-primary);}
+  .review-a{color:var(--text-muted);margin-top:2px;}
+
+  .results-actions{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap;justify-content:center;}
+  .btn{padding:12px 20px;border-radius:9px;border:1px solid var(--line);background:var(--bg-panel-2);color:var(--text-primary);font-family:'Manrope';font-weight:700;font-size:13px;cursor:pointer;transition:.15s;}
+  .btn.primary{background:var(--accent-gold);color:#0A1628;border-color:var(--accent-gold);}
+  .btn:hover{filter:brightness(1.08);}
+
+  /* LEADERBOARD / HISTORY */
+  .board{background:var(--bg-panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;}
+  .board-row{display:grid;grid-template-columns:34px 1fr auto auto;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px;}
+  .board-row:last-child{border-bottom:none;}
+  .board-row.head{color:var(--text-muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:800;}
+  .rank{font-family:'JetBrains Mono';font-weight:700;color:var(--accent-gold);}
+  .rank.r1{color:#FFD700;}.rank.r2{color:#C9CFDA;}.rank.r3{color:#E0A05C;}
+  .pname{font-weight:700;}
+  .pmeta{color:var(--text-muted);font-size:11px;}
+  .pscore{font-family:'JetBrains Mono';font-weight:700;color:var(--accent-turf);}
+  .empty-state{padding:40px 20px;text-align:center;color:var(--text-muted);font-size:14px;}
+  .loading-state{padding:40px 20px;text-align:center;color:var(--text-muted);font-size:13px;}
+  .share-note{color:var(--text-muted);font-size:12px;margin-top:10px;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <div class="logo">
+      <div class="logo-mark">Q</div>
+      <div class="logo-text">QUIZ<span>MASTER</span></div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="home">Home</button>
+      <button class="tab-btn" data-tab="leaderboard">Leaderboard</button>
+      <button class="tab-btn" data-tab="history">History</button>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div class="screen active" id="screen-home">
+    <div class="hero">
+      <div class="hero-eyebrow">Sports &bull; Trivia &bull; Bragging rights</div>
+      <h1>Pick a category. Beat the clock.</h1>
+      <p>Football, basketball, science, geography, gaming and more &mdash; fast questions, a ticking scoreboard clock, and a leaderboard that remembers everything.</p>
+    </div>
+
+    <div class="section-label">Category</div>
+    <div class="cat-grid" id="cat-grid"></div>
+
+    <div class="section-label">Difficulty</div>
+    <div class="diff-row" id="diff-row"></div>
+
+    <div class="section-label">Your name</div>
+    <div class="name-row">
+      <input type="text" id="player-name" maxlength="20" placeholder="Enter a name for the leaderboard">
+    </div>
+
+    <button class="start-btn" id="start-btn" disabled>Start Quiz</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="screen" id="screen-quiz">
+    <div class="quiz-top">
+      <div class="quiz-meta"><b id="quiz-cat-label"></b> &middot; <span id="quiz-diff-label"></span> &middot; Q<span id="quiz-qnum">1</span>/<span id="quiz-qtotal">8</span></div>
+      <div class="score-live">SCORE <span id="quiz-score">0</span></div>
+    </div>
+    <div class="timer-wrap">
+      <div class="flip-clock" id="flip-clock">
+        <div class="flip-digit"><div class="num" id="digit-tens">1</div></div>
+        <div class="flip-digit"><div class="num" id="digit-ones">5</div></div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+    <div class="question-card">
+      <span class="q-cat-badge" id="q-badge">SPORTS</span>
+      <h2 class="q-text" id="q-text">Question text here</h2>
+      <div class="opt-grid" id="opt-grid"></div>
+      <div class="fact-box" id="fact-box"></div>
+      <button class="next-btn" id="next-btn">Next &rarr;</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="screen" id="screen-results">
+    <div class="results-card">
+      <div class="results-eyebrow">Final Score</div>
+      <div class="big-score" id="final-score">0</div>
+      <div class="results-sub" id="final-sub">out of 0 &bull; 0% accuracy</div>
+      <div class="results-stats">
+        <div class="rstat"><div class="n" id="stat-correct">0</div><div class="l">Correct</div></div>
+        <div class="rstat"><div class="n" id="stat-wrong">0</div><div class="l">Wrong</div></div>
+        <div class="rstat"><div class="n" id="stat-best">&mdash;</div><div class="l">Best streak</div></div>
+      </div>
+      <div class="review-list" id="review-list"></div>
+      <div class="results-actions">
+        <button class="btn primary" id="save-score-btn">Save to Leaderboard</button>
+        <button class="btn" id="play-again-btn">Play Again</button>
+      </div>
+      <div class="share-note">Leaderboard scores are visible to everyone who uses this app.</div>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div class="screen" id="screen-leaderboard">
+    <div class="section-label">Global Leaderboard</div>
+    <div class="board" id="leaderboard-board"><div class="loading-state">Loading scores&hellip;</div></div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="screen" id="screen-history">
+    <div class="section-label">Your Score History</div>
+    <div class="board" id="history-board"><div class="loading-state">Loading history&hellip;</div></div>
+  </div>
+</div>
+
+<script>
+/* ---------------- DATA ---------------- */
+const CATEGORIES = [
+  {key:'sports', label:'Sports', sub:'Football (Soccer)', icon:'&#9917;', color:'var(--accent-turf)'},
+  {key:'general', label:'General Knowledge', sub:'A bit of everything', icon:'&#128161;', color:'var(--accent-gold)'},
+  {key:'science', label:'Science', sub:'Space, body, matter', icon:'&#129514;', color:'var(--accent-violet)'},
+  {key:'geography', label:'Geography', sub:'Places & maps', icon:'&#127760;', color:'var(--accent-sky)'},
+  {key:'gaming', label:'Gaming', sub:'Video game trivia', icon:'&#127918;', color:'var(--accent-magenta)'},
+];
+const DIFFICULTIES = [
+  {key:'easy', label:'Easy', time:15, points:100},
+  {key:'medium', label:'Medium', time:12, points:150},
+  {key:'hard', label:'Hard', time:10, points:200},
+];
+
+const QUESTIONS = {
+sports:{
+easy:[
+{q:"How many players are on a soccer field for one team, including the goalkeeper?",options:["9","10","11","12"],c:2,fact:"11 vs 11 has been the standard since the 1800s."},
+{q:"Which country codified the modern rules of soccer in 1863?",options:["Brazil","England","Spain","Germany"],c:1,fact:"The Football Association was founded in London that year."},
+{q:"In soccer, what's the slang term for a score of zero?",options:["Duck","Nil","Blank","Zero-net"],c:1,fact:"A 0-0 draw is called a 'nil-nil' in British commentary."},
+{q:"How many minutes are in a standard soccer match, excluding stoppage time?",options:["80","90","100","120"],c:1,fact:"That's split into two 45-minute halves."},
+{q:"What is the official on-field rule-enforcer of a soccer match called?",options:["Referee","Umpire","Judge","Marshal"],c:0,fact:"Referees are assisted by two linesmen (assistant referees) along the touchlines."},
+{q:"Which piece of gear does a goalkeeper wear that outfield players usually don't?",options:["Shin guards","Gloves","Helmet","Studs"],c:1,fact:"Padded gloves help keepers grip and cushion shots on goal."},
+],
+medium:[
+{q:"Which country has won the most FIFA World Cups?",options:["Germany","Argentina","Brazil","Italy"],c:2,fact:"Brazil has lifted the trophy 5 times, most recently in 2002."},
+{q:"Which English club is nicknamed 'The Red Devils'?",options:["Liverpool","Manchester United","Arsenal","Chelsea"],c:1,fact:"The nickname was adopted in the 1960s, borrowed from a rugby team."},
+{q:"How many substitutions are top competitive leagues typically allowed to make per match today?",options:["3","4","5","6"],c:2,fact:"Many major leagues moved to a 5-substitution rule in the 2020s."},
+{q:"Which club is nicknamed 'The Gunners'?",options:["Chelsea","Arsenal","Tottenham","West Ham"],c:1,fact:"The nickname dates back to the club's origins among munitions workers in Woolwich."},
+{q:"What's it called when one player scores three goals in a single match?",options:["Brace","Hat-trick","Treble","Triple"],c:1,fact:"A 'brace' is actually the term for scoring exactly two goals."},
+{q:"Which country hosted the 2022 FIFA World Cup?",options:["Russia","Qatar","UAE","Japan"],c:1,fact:"It was the first World Cup held in the Middle East."},
+],
+hard:[
+{q:"Who scored a record 13 goals in a single World Cup (1958)?",options:["Pele","Just Fontaine","Ronaldo","Miroslav Klose"],c:1,fact:"France's Just Fontaine set the record that still stands today."},
+{q:"What was the final score of the 1950 'Maracanazo', where Uruguay stunned host Brazil?",options:["2-1","3-2","1-0","2-0"],c:0,fact:"The shock loss is still considered a national trauma in Brazilian football history."},
+{q:"Which club has won the most UEFA Champions League titles?",options:["Barcelona","Bayern Munich","Real Madrid","AC Milan"],c:2,fact:"Real Madrid has won it 15 times, including 5 in a row in the 1950s."},
+{q:"Who has won a record 8 Ballon d'Or awards as of 2023?",options:["Cristiano Ronaldo","Lionel Messi","Pele","Diego Maradona"],c:1,fact:"Messi first won it in 2009 and kept adding to the tally for over a decade."},
+{q:"Which country won the first-ever FIFA World Cup in 1930?",options:["Brazil","Uruguay","Argentina","Italy"],c:1,fact:"Uruguay hosted the tournament and beat Argentina 4-2 in the final."},
+{q:"What is a goal scored directly from a corner kick commonly called?",options:["Olimpico","Panenka","Rabona","Scissor"],c:0,fact:"It's named after an Argentine team that famously scored one in 1924."},
+],
+},
+general:{
+easy:[
+{q:"How many days are in a leap year?",options:["364","365","366","367"],c:2,fact:"Leap years keep our calendar synced with Earth's orbit."},
+{q:"What color do you get by mixing blue and yellow paint?",options:["Purple","Green","Orange","Brown"],c:1,fact:"It's one of the first color mixes kids learn in art class."},
+{q:"How many strings does a standard guitar have?",options:["4","5","6","7"],c:2,fact:"A bass guitar, by contrast, usually has 4."},
+{q:"What is the largest ocean on Earth?",options:["Atlantic","Indian","Arctic","Pacific"],c:3,fact:"The Pacific covers about a third of the planet's surface."},
+{q:"How many continents are there?",options:["5","6","7","8"],c:2,fact:"Some geographers group Europe and Asia as one, but 7 is the common count."},
+{q:"What do bees primarily make in their hives?",options:["Silk","Honey","Milk","Wax only"],c:1,fact:"They also make beeswax, but honey is their signature product."},
+],
+medium:[
+{q:"Which planet is known as the Red Planet?",options:["Venus","Mars","Jupiter","Saturn"],c:1,fact:"Iron oxide — basically rust — gives Mars its color."},
+{q:"What is the currency of Japan?",options:["Yuan","Won","Yen","Ringgit"],c:2,fact:"The yen symbol, ¥, has been used since 1871."},
+{q:"Who painted the Mona Lisa?",options:["Michelangelo","Leonardo da Vinci","Raphael","Donatello"],c:1,fact:"It hangs behind bulletproof glass in the Louvre in Paris."},
+{q:"What is the smallest prime number?",options:["0","1","2","3"],c:2,fact:"2 is also the only even prime number."},
+{q:"In which decade was the first iPhone released?",options:["1990s","2000s","2010s","2020s"],c:1,fact:"It launched in 2007, reshaping the entire phone industry."},
+{q:"What is the tallest land animal?",options:["Elephant","Giraffe","Rhino","Camel"],c:1,fact:"A giraffe's neck alone can be over 6 feet long."},
+],
+hard:[
+{q:"What is considered the shortest war in recorded history, lasting about 38 minutes?",options:["Anglo-Zanzibar War","Football War","Six-Day War","Winter War"],c:0,fact:"It was fought between the UK and Zanzibar in 1896."},
+{q:"Which language has the most native speakers worldwide?",options:["English","Hindi","Mandarin Chinese","Spanish"],c:2,fact:"Mandarin has roughly twice the native speakers of English."},
+{q:"What is the only mammal capable of true, sustained flight?",options:["Flying squirrel","Bat","Colugo","Sugar glider"],c:1,fact:"The others only glide — bats are the true fliers."},
+{q:"In Roman numerals, what does 'M' represent?",options:["100","500","1000","50"],c:2,fact:"The year 2026 in Roman numerals starts with MM."},
+{q:"Which element has the chemical symbol 'Au'?",options:["Silver","Aluminum","Gold","Argon"],c:2,fact:"Au comes from the Latin word 'aurum'."},
+{q:"Which country first granted women the national right to vote, in 1893?",options:["New Zealand","Finland","Australia","Norway"],c:0,fact:"Finland followed in 1906 as the first in Europe."},
+],
+},
+science:{
+easy:[
+{q:"What gas do plants primarily absorb from the atmosphere for photosynthesis?",options:["Oxygen","Carbon dioxide","Nitrogen","Hydrogen"],c:1,fact:"In return, plants release the oxygen we breathe."},
+{q:"How many bones are in the adult human body?",options:["186","206","226","256"],c:1,fact:"Babies are born with about 300 bones that fuse as they grow."},
+{q:"What is H2O more commonly known as?",options:["Salt","Water","Hydrogen peroxide","Oxygen"],c:1,fact:"Two hydrogen atoms bond with one oxygen atom to form it."},
+{q:"Which planet do we live on?",options:["Mars","Venus","Earth","Mercury"],c:2,fact:"It's the only planet not named after a Roman god or goddess."},
+{q:"What force pulls objects toward the Earth?",options:["Magnetism","Friction","Gravity","Tension"],c:2,fact:"Gravity also keeps the Moon orbiting us."},
+{q:"What part of a cell contains its genetic material?",options:["Cytoplasm","Nucleus","Membrane","Ribosome"],c:1,fact:"The nucleus acts like the cell's control center."},
+],
+medium:[
+{q:"What is the approximate speed of light?",options:["300,000 km/s","150,000 km/s","1,000,000 km/s","3,000 km/s"],c:0,fact:"Light could circle the Earth about 7.5 times in one second."},
+{q:"Which gas makes up about 78% of Earth's atmosphere?",options:["Oxygen","Carbon dioxide","Nitrogen","Argon"],c:2,fact:"Oxygen is only about 21% by comparison."},
+{q:"What is often called the 'powerhouse of the cell'?",options:["Nucleus","Mitochondria","Ribosome","Golgi body"],c:1,fact:"Mitochondria convert nutrients into usable energy (ATP)."},
+{q:"Who developed the theory of general relativity?",options:["Isaac Newton","Niels Bohr","Albert Einstein","Galileo Galilei"],c:2,fact:"Published in 1915, it redefined our understanding of gravity."},
+{q:"What is the hardest naturally occurring substance on Earth?",options:["Gold","Quartz","Diamond","Titanium"],c:2,fact:"Diamonds form under extreme pressure deep in the Earth's mantle."},
+{q:"What type of animal is a Komodo dragon?",options:["Snake","Lizard","Crocodile","Amphibian"],c:1,fact:"It's the largest living lizard species, found in Indonesia."},
+],
+hard:[
+{q:"What process do stars use to produce their energy?",options:["Nuclear fission","Nuclear fusion","Combustion","Radioactive decay"],c:1,fact:"Fusion smashes hydrogen atoms together to form helium, releasing huge energy."},
+{q:"Which metal has the highest melting point of any element?",options:["Titanium","Tungsten","Iron","Platinum"],c:1,fact:"Tungsten melts at about 3,422°C, which is why it's used in light bulb filaments."},
+{q:"What is the general term for an organism able to survive extreme heat, pressure, or radiation?",options:["Extremophile","Thermophile only","Xerophile","Halophile"],c:0,fact:"Tardigrades are a famous example of extremophiles."},
+{q:"What does 'DNA' stand for?",options:["Deoxyribonucleic acid","Dioxyribose nuclear acid","Deoxyribose nucleic array","Dual nucleic acid"],c:0,fact:"Its double-helix structure was described by Watson and Crick in 1953."},
+{q:"Which subatomic particle carries no electric charge?",options:["Proton","Electron","Neutron","Positron"],c:2,fact:"Neutrons help stabilize the nucleus alongside positively charged protons."},
+{q:"What is absolute zero in Celsius?",options:["0°C","-100°C","-273.15°C","-373°C"],c:2,fact:"At this temperature, particles theoretically stop moving entirely."},
+],
+},
+geography:{
+easy:[
+{q:"What is the capital of France?",options:["Lyon","Paris","Marseille","Nice"],c:1,fact:"Paris has been France's capital since the 12th century."},
+{q:"Which continent is the Sahara Desert located on?",options:["Asia","Africa","Australia","South America"],c:1,fact:"It's roughly the size of the entire United States."},
+{q:"What is the longest river in the world?",options:["Amazon","Nile","Yangtze","Mississippi"],c:1,fact:"The Nile flows through 11 countries in northeastern Africa."},
+{q:"Which country is famously shaped like a boot?",options:["Spain","Greece","Italy","Portugal"],c:2,fact:"The 'boot' is even said to be kicking Sicily."},
+{q:"What is the smallest country in the world?",options:["Monaco","Vatican City","San Marino","Liechtenstein"],c:1,fact:"Vatican City is smaller than most golf courses, at 0.44 km²."},
+{q:"Mount Everest sits in which mountain range?",options:["Andes","Alps","Himalayas","Rockies"],c:2,fact:"It straddles the border of Nepal and Tibet."},
+],
+medium:[
+{q:"Which country has the most time zones, due to overseas territories?",options:["Russia","USA","France","China"],c:2,fact:"France spans 12 time zones once you count places like French Polynesia."},
+{q:"What is the capital of Australia?",options:["Sydney","Melbourne","Canberra","Perth"],c:2,fact:"Canberra was purpose-built as a compromise between rivals Sydney and Melbourne."},
+{q:"Which African country was formerly known as Abyssinia?",options:["Kenya","Ethiopia","Sudan","Somalia"],c:1,fact:"Ethiopia is also one of the few African nations never colonized."},
+{q:"The Great Barrier Reef lies off the coast of which country?",options:["Philippines","Australia","Indonesia","Thailand"],c:1,fact:"It's the largest living structure on Earth, visible from space."},
+{q:"Which sea has no coastline, defined instead by ocean currents?",options:["Caspian Sea","Sargasso Sea","Dead Sea","Black Sea"],c:1,fact:"The Sargasso Sea is bounded by swirling Atlantic currents, not land."},
+{q:"What is commonly cited as the driest place on Earth?",options:["Sahara Desert","Atacama Desert","Gobi Desert","Mojave Desert"],c:1,fact:"Parts of Chile's Atacama Desert have never recorded rainfall."},
+],
+hard:[
+{q:"Which two countries share the longest international border in the world?",options:["USA-Canada","Russia-Kazakhstan","China-Mongolia","Argentina-Chile"],c:0,fact:"The US-Canada border stretches over 8,800 km."},
+{q:"Which country borders both the Atlantic and Indian Oceans on the African continent?",options:["Egypt","South Africa","Morocco","Kenya"],c:1,fact:"Its two coastlines meet near the Cape of Good Hope."},
+{q:"Which major city is built across two continents, Europe and Asia?",options:["Moscow","Istanbul","Cairo","Athens"],c:1,fact:"The Bosphorus Strait splits Istanbul between the two continents."},
+{q:"What is the capital of Kazakhstan?",options:["Almaty","Astana","Bishkek","Tashkent"],c:1,fact:"The city has been renamed several times, but reverted to Astana in 2022."},
+{q:"Which country is often cited as having the most islands in the world?",options:["Indonesia","Philippines","Sweden","Norway"],c:2,fact:"A 2023 recount put Sweden's island count above 267,000."},
+{q:"Bolivia and Paraguay are the only landlocked countries on which continent?",options:["Africa","Asia","South America","Europe"],c:2,fact:"Every other South American country has ocean or major waterway access."},
+],
+},
+gaming:{
+easy:[
+{q:"What is the best-selling video game of all time?",options:["Tetris","Minecraft","GTA V","Fortnite"],c:1,fact:"Minecraft has sold over 300 million copies since 2011."},
+{q:"In Super Mario games, what is the name of Mario's brother?",options:["Wario","Luigi","Toad","Yoshi"],c:1,fact:"Luigi is famous for his taller frame and green outfit."},
+{q:"Which company created the PlayStation?",options:["Microsoft","Nintendo","Sony","Sega"],c:2,fact:"The original PlayStation launched in Japan in 1994."},
+{q:"What do you collect in Pac-Man to earn points?",options:["Coins","Dots","Stars","Gems"],c:1,fact:"Eating all the dots on a level clears the stage."},
+{q:"What is the main activity in Minecraft where you dig underground for resources?",options:["Farming","Mining","Crafting","Trading"],c:1,fact:"It's literally in the name — Mine-craft."},
+{q:"Which company makes the Nintendo Switch?",options:["Sony","Microsoft","Nintendo","Sega"],c:2,fact:"The Switch is unique for working as both a handheld and home console."},
+],
+medium:[
+{q:"What year was the original 'The Legend of Zelda' released?",options:["1985","1986","1990","1992"],c:1,fact:"It launched in Japan on the Famicom Disk System."},
+{q:"In Fortnite, what is the shrinking play area called?",options:["The Void","The Storm","The Blackout","The Ring"],c:1,fact:"Staying inside the Storm's safe zone is key to survival."},
+{q:"Which 2017 game popularized the battle royale genre before Fortnite took off?",options:["Apex Legends","PUBG","Call of Duty: Warzone","Fall Guys"],c:1,fact:"PUBG stands for PlayerUnknown's Battlegrounds."},
+{q:"What is the name of Sonic the Hedgehog's main rival?",options:["Bowser","Dr. Robotnik/Eggman","Ganon","Sephiroth"],c:1,fact:"He's also known as Dr. Eggman in later games."},
+{q:"Which company developed the game 'Overwatch'?",options:["Riot Games","Valve","Blizzard Entertainment","EA"],c:2,fact:"It launched in 2016 and helped popularize the hero-shooter genre."},
+{q:"What's it called in Tetris when you clear four lines at once?",options:["Double","Triple","Tetris","Quad"],c:2,fact:"It's the highest-scoring single clear in the classic game."},
+],
+hard:[
+{q:"What was the first commercially successful video game, released in 1972?",options:["Space Invaders","Pong","Pac-Man","Asteroids"],c:1,fact:"Pong simulated table tennis and helped launch the arcade era."},
+{q:"Which studio developed 'The Witcher 3: Wild Hunt'?",options:["CD Projekt Red","Bethesda","BioWare","Ubisoft"],c:0,fact:"The Polish studio is also known for the Cyberpunk 2077 series."},
+{q:"In esports and gaming chat, what does 'GG' commonly stand for?",options:["Good Game","Great Grind","Go Get","Gaming Guild"],c:0,fact:"It's typically said at the end of a match, win or lose."},
+{q:"What was the codename of the engine used in the original Half-Life?",options:["Source","GoldSrc","id Tech","Unreal"],c:1,fact:"GoldSrc was a modified version of the Quake engine."},
+{q:"Which game, originally a Warcraft III mod, is credited with popularizing the MOBA genre?",options:["League of Legends","Dota (Defense of the Ancients)","Smite","Heroes of the Storm"],c:1,fact:"Dota's popularity as a mod eventually led to standalone sequels."},
+{q:"Which titles were in the inaugural class of the World Video Game Hall of Fame (2015)?",options:["Tetris","Super Mario Bros.","Both A and B","Neither"],c:2,fact:"The inaugural class also included Pac-Man, Pong, and Doom, among others."},
+],
+},
+};
+
+/* ---------------- STATE ---------------- */
+let state = {
+  category:null, difficulty:null, playerName:'',
+  quizQuestions:[], qIndex:0, score:0, correctCount:0, wrongCount:0,
+  streak:0, bestStreak:0, answers:[], timer:null, timeLeft:0, answered:false,
+};
+
+/* ---------------- STORAGE HELPERS ---------------- */
+async function storageGet(key, shared){
+  try{ const r = await window.storage.get(key, shared); return r ? r.value : null; }catch(e){ return null; }
+}
+async function storageSet(key, value, shared){
+  try{ await window.storage.set(key, value, shared); return true; }catch(e){ return false; }
+}
+async function storageList(prefix, shared){
+  try{ const r = await window.storage.list(prefix, shared); return r ? r.keys : []; }catch(e){ return []; }
+}
+
+/* ---------------- INIT ---------------- */
+function shuffle(arr){ return arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]); }
+
+function buildCategoryGrid(){
+  const grid = document.getElementById('cat-grid');
+  grid.innerHTML = CATEGORIES.map(c=>`
+    <div class="cat-card" data-cat="${c.key}" style="--card-color:${c.color}">
+      <div class="cat-icon">${c.icon}</div>
+      <div class="cat-name">${c.label}</div>
+      <div class="cat-sub">${c.sub}</div>
+    </div>`).join('');
+  grid.querySelectorAll('.cat-card').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      grid.querySelectorAll('.cat-card').forEach(x=>x.classList.remove('selected'));
+      el.classList.add('selected');
+      state.category = el.dataset.cat;
+      validateStart();
+    });
+  });
+}
+function buildDiffRow(){
+  const row = document.getElementById('diff-row');
+  row.innerHTML = DIFFICULTIES.map(d=>`<button class="diff-btn" data-diff="${d.key}">${d.label} &middot; ${d.time}s</button>`).join('');
+  row.querySelectorAll('.diff-btn').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      row.querySelectorAll('.diff-btn').forEach(x=>x.classList.remove('selected'));
+      el.classList.add('selected');
+      state.difficulty = el.dataset.diff;
+      validateStart();
+    });
+  });
+}
+function validateStart(){
+  document.getElementById('start-btn').disabled = !(state.category && state.difficulty);
+}
+document.getElementById('player-name').addEventListener('input', e=>{
+  state.playerName = e.target.value.trim();
+});
+
+/* ---------------- TABS ---------------- */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    showScreen(btn.dataset.tab);
+    if(btn.dataset.tab==='leaderboard') loadLeaderboard();
+    if(btn.dataset.tab==='history') loadHistory();
+  });
+});
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+}
+function setActiveTab(id){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===id));
+}
+
+/* ---------------- QUIZ FLOW ---------------- */
+document.getElementById('start-btn').addEventListener('click', startQuiz);
+
+function startQuiz(){
+  const catMeta = CATEGORIES.find(c=>c.key===state.category);
+  const diffMeta = DIFFICULTIES.find(d=>d.key===state.difficulty);
+  const pool = QUESTIONS[state.category][state.difficulty];
+  state.quizQuestions = shuffle(pool).slice(0, Math.min(8, pool.length));
+  state.qIndex = 0; state.score = 0; state.correctCount = 0; state.wrongCount = 0;
+  state.streak = 0; state.bestStreak = 0; state.answers = [];
+
+  document.getElementById('quiz-cat-label').textContent = catMeta.label;
+  document.getElementById('quiz-diff-label').textContent = diffMeta.label;
+  document.getElementById('quiz-qtotal').textContent = state.quizQuestions.length;
+  document.documentElement.style.setProperty('--card-color', catMeta.color);
+  document.getElementById('screen-quiz').style.setProperty('--card-color', catMeta.color);
+
+  showScreen('quiz');
+  loadQuestion();
+}
+
+function loadQuestion(){
+  state.answered = false;
+  const catMeta = CATEGORIES.find(c=>c.key===state.category);
+  const diffMeta = DIFFICULTIES.find(d=>d.key===state.difficulty);
+  const q = state.quizQuestions[state.qIndex];
+
+  document.getElementById('quiz-qnum').textContent = state.qIndex+1;
+  document.getElementById('quiz-score').textContent = state.score;
+  document.getElementById('progress-fill').style.width = ((state.qIndex)/state.quizQuestions.length*100)+'%';
+  document.getElementById('q-badge').textContent = catMeta.label.toUpperCase();
+  document.getElementById('q-badge').style.color = catMeta.color;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('fact-box').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+
+  const letters = ['A','B','C','D'];
+  const optGrid = document.getElementById('opt-grid');
+  optGrid.innerHTML = q.options.map((opt,i)=>`
+    <button class="opt-btn" data-idx="${i}" style="--card-color:${catMeta.color}">
+      <span class="opt-letter">${letters[i]}</span><span>${opt}</span>
+    </button>`).join('');
+  optGrid.querySelectorAll('.opt-btn').forEach(el=>{
+    el.addEventListener('click', ()=>selectAnswer(parseInt(el.dataset.idx)));
+  });
+
+  state.timeLeft = diffMeta.time;
+  updateFlipClock(state.timeLeft, true);
+  clearInterval(state.timer);
+  state.timer = setInterval(()=>{
+    state.timeLeft--;
+    updateFlipClock(state.timeLeft, false);
+    if(state.timeLeft<=0){ clearInterval(state.timer); selectAnswer(-1); }
+  }, 1000);
+}
+
+function updateFlipClock(t, instant){
+  t = Math.max(0,t);
+  const tens = String(Math.floor(t/10));
+  const ones = String(t%10);
+  const clock = document.getElementById('flip-clock');
+  clock.classList.remove('warn','danger');
+  if(t<=3) clock.classList.add('danger'); else if(t<=6) clock.classList.add('warn');
+  flipDigitTo('digit-tens', tens, instant);
+  flipDigitTo('digit-ones', ones, instant);
+}
+function flipDigitTo(id, val, instant){
+  const el = document.getElementById(id);
+  const parent = el.parentElement;
+  if(el.textContent===val) return;
+  el.textContent = val;
+  if(!instant){ parent.classList.remove('flip'); void parent.offsetWidth; parent.classList.add('flip'); }
+}
+
+function selectAnswer(idx){
+  if(state.answered) return;
+  state.answered = true;
+  clearInterval(state.timer);
+  const q = state.quizQuestions[state.qIndex];
+  const diffMeta = DIFFICULTIES.find(d=>d.key===state.difficulty);
+  const correct = idx === q.c;
+
+  const buttons = document.querySelectorAll('.opt-btn');
+  buttons.forEach(btn=>{
+    btn.disabled = true;
+    const i = parseInt(btn.dataset.idx);
+    if(i===q.c) btn.classList.add('correct');
+    else if(i===idx) btn.classList.add('wrong');
+  });
+
+  if(correct){
+    state.streak++;
+    state.bestStreak = Math.max(state.bestStreak, state.streak);
+    const timeBonus = Math.round((state.timeLeft/diffMeta.time)*40);
+    const points = diffMeta.points + timeBonus;
+    state.score += points;
+    state.correctCount++;
+  } else {
+    state.streak = 0;
+    state.wrongCount++;
+  }
+  state.answers.push({q:q.q, correct, chosen: idx>=0?q.options[idx]:'(no answer)', correctAnswer:q.options[q.c]});
+
+  const factBox = document.getElementById('fact-box');
+  factBox.innerHTML = `<b>${correct?'Correct! ':'Not quite. '}</b>${q.fact}`;
+  factBox.style.display = 'block';
+  document.getElementById('quiz-score').textContent = state.score;
+
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.style.display = 'inline-block';
+  nextBtn.textContent = (state.qIndex < state.quizQuestions.length-1) ? 'Next →' : 'See Results →';
+  nextBtn.onclick = ()=>{
+    state.qIndex++;
+    if(state.qIndex < state.quizQuestions.length) loadQuestion();
+    else finishQuiz();
+  };
+}
+
+async function finishQuiz(){
+  document.getElementById('progress-fill').style.width = '100%';
+  showScreen('results');
+  setActiveTab('home');
+  const total = state.quizQuestions.length;
+  const accuracy = Math.round((state.correctCount/total)*100);
+  document.getElementById('final-score').textContent = 0;
+  document.getElementById('final-sub').textContent = `out of ${total} questions · ${accuracy}% accuracy`;
+  document.getElementById('stat-correct').textContent = state.correctCount;
+  document.getElementById('stat-wrong').textContent = state.wrongCount;
+  document.getElementById('stat-best').textContent = state.bestStreak;
+  animateScoreCount(state.score);
+
+  const reviewList = document.getElementById('review-list');
+  reviewList.innerHTML = state.answers.map(a=>`
+    <div class="review-item">
+      <div class="review-icon ${a.correct?'ok':'bad'}">${a.correct?'✓':'✕'}</div>
+      <div>
+        <div class="review-q">${a.q}</div>
+        <div class="review-a">${a.correct? 'You got it right.' : `You picked "${a.chosen}" — correct answer: "${a.correctAnswer}"`}</div>
+      </div>
+    </div>`).join('');
+
+  // save to personal history
+  const catMeta = CATEGORIES.find(c=>c.key===state.category);
+  const diffMeta = DIFFICULTIES.find(d=>d.key===state.difficulty);
+  const entry = {
+    date: new Date().toISOString(),
+    category: catMeta.label, difficulty: diffMeta.label,
+    score: state.score, total, correct: state.correctCount, accuracy
+  };
+  await storageSet('history:'+Date.now(), JSON.stringify(entry), false);
+
+  const saveBtn = document.getElementById('save-score-btn');
+  saveBtn.disabled = false;
+  saveBtn.textContent = 'Save to Leaderboard';
+  saveBtn.onclick = ()=>saveToLeaderboard(catMeta, diffMeta);
+}
+
+function animateScoreCount(target){
+  const el = document.getElementById('final-score');
+  const dur = 800; const start = performance.now();
+  function step(now){
+    const p = Math.min(1, (now-start)/dur);
+    el.textContent = Math.round(target*p);
+    if(p<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+async function saveToLeaderboard(catMeta, diffMeta){
+  let name = state.playerName;
+  if(!name){
+    name = prompt('Enter a name for the leaderboard:');
+    if(!name) return;
+    name = name.trim().slice(0,20);
+    state.playerName = name;
+    document.getElementById('player-name').value = name;
+  }
+  const entry = {
+    name, score: state.score, total: state.quizQuestions.length,
+    category: catMeta.label, difficulty: diffMeta.label, date: new Date().toISOString()
+  };
+  const btn = document.getElementById('save-score-btn');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  const ok = await storageSet('leaderboard:'+Date.now()+'-'+Math.random().toString(36).slice(2,7), JSON.stringify(entry), true);
+  btn.textContent = ok ? 'Saved ✓' : 'Save failed — try again';
+  if(!ok) btn.disabled = false;
+}
+
+document.getElementById('play-again-btn').addEventListener('click', ()=>{
+  showScreen('home');
+  setActiveTab('home');
+});
+
+/* ---------------- LEADERBOARD ---------------- */
+async function loadLeaderboard(){
+  const board = document.getElementById('leaderboard-board');
+  board.innerHTML = '<div class="loading-state">Loading scores…</div>';
+  const keys = await storageList('leaderboard:', true);
+  if(!keys || keys.length===0){
+    board.innerHTML = '<div class="empty-state">No scores yet. Be the first on the board!</div>';
+    return;
+  }
+  const entries = [];
+  for(const k of keys.slice(0,200)){
+    const v = await storageGet(k, true);
+    if(v){ try{ entries.push(JSON.parse(v)); }catch(e){} }
+  }
+  entries.sort((a,b)=>b.score-a.score);
+  const top = entries.slice(0,15);
+  let html = `<div class="board-row head"><div>#</div><div>Player</div><div>Category</div><div>Score</div></div>`;
+  top.forEach((e,i)=>{
+    const rankClass = i===0?'r1':i===1?'r2':i===2?'r3':'';
+    html += `<div class="board-row">
+      <div class="rank ${rankClass}">${i+1}</div>
+      <div><div class="pname">${escapeHtml(e.name)}</div><div class="pmeta">${new Date(e.date).toLocaleDateString()}</div></div>
+      <div class="pmeta">${e.category} · ${e.difficulty}</div>
+      <div class="pscore">${e.score}</div>
+    </div>`;
+  });
+  board.innerHTML = html;
+}
+
+/* ---------------- HISTORY ---------------- */
+async function loadHistory(){
+  const board = document.getElementById('history-board');
+  board.innerHTML = '<div class="loading-state">Loading history…</div>';
+  const keys = await storageList('history:', false);
+  if(!keys || keys.length===0){
+    board.innerHTML = '<div class="empty-state">No quizzes played yet. Take one to build your history!</div>';
+    return;
+  }
+  const entries = [];
+  for(const k of keys.slice(-50)){
+    const v = await storageGet(k, false);
+    if(v){ try{ entries.push(JSON.parse(v)); }catch(e){} }
+  }
+  entries.sort((a,b)=> new Date(b.date) - new Date(a.date));
+  let html = `<div class="board-row head"><div>#</div><div>Category</div><div>Difficulty</div><div>Score</div></div>`;
+  entries.slice(0,25).forEach((e,i)=>{
+    html += `<div class="board-row">
+      <div class="rank">${i+1}</div>
+      <div><div class="pname">${e.category}</div><div class="pmeta">${new Date(e.date).toLocaleString()}</div></div>
+      <div class="pmeta">${e.difficulty}</div>
+      <div class="pscore">${e.score} <span class="pmeta">(${e.correct}/${e.total})</span></div>
+    </div>`;
+  });
+  board.innerHTML = html;
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+/* ---------------- BOOT ---------------- */
+(async function boot(){
+  buildCategoryGrid();
+  buildDiffRow();
+  const savedName = await storageGet('playerName', false);
+  if(savedName){ state.playerName = savedName; document.getElementById('player-name').value = savedName; }
+  document.getElementById('player-name').addEventListener('change', e=>{
+    storageSet('playerName', e.target.value.trim(), false);
+  });
+})();
+</script>
+</body>
+</html>
